@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2. Liên hệ & Hỗ trợ - Down Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+        --bg:#1a1122; --card:#2d1f3b; --muted:#b8a3bf; --primary:#f1f1f1; 
+        --accent:#ffc759; --highlight:#ff457c; --highlight-dark:#cc3763;
+        --radius:16px; --shadow: 0 5px 15px rgba(255, 69, 124, 0.2);
+    }
+    body{
+        margin:0; font-family: 'Inter', sans-serif; color:var(--primary);
+        background: var(--bg); padding:36px 18px;
+        min-height: 100vh; display: flex; justify-content: center; align-items: flex-start;
+    }
+    /* ANIMATION */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .container{max-width:800px; width:100%;}
+    .card{
+        background:var(--card); border-radius:var(--radius);
+        padding:40px; box-shadow:var(--shadow); margin-bottom: 20px;
+        border:1px solid #4a335d; text-align:center;
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+    h2{font-size:36px; color:var(--highlight); margin-top:0;}
+    ul{list-style:none; padding:0; text-align:left; max-width:400px; margin:20px auto;}
+    li{margin-bottom:10px; color:var(--muted); font-size:16px;}
+    li strong{color:var(--accent); display: inline-block; width: 120px;}
+    .btn{
+        background:linear-gradient(180deg,var(--highlight),var(--highlight-dark));
+        color:white; border:none; padding:12px 20px; border-radius:12px; cursor:pointer;
+        box-shadow: 0 4px 15px rgba(255, 69, 124, 0.3); font-weight:700;
+        transition: transform 0.3s ease; display: inline-block; margin-top: 20px;
+    }
+    .btn:hover{transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 69, 124, 0.5);}
+
+    /* CSS MENU DỊCH VỤ - ĐỒNG BỘ VỚI INDEX.HTML */
+    #menuBtn { /* Nút Menu Hamburger - Đồng bộ với Index.html */
+        position: fixed; 
+        top: 20px;
+        left: 20px; 
+        background: var(--card);
+        color: var(--muted);
+        border: 1px solid #4a335d;
+        padding: 8px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        z-index: 1001; 
+        transition: all 0.2s;
+    }
+    #menuBtn:hover {
+        color: var(--highlight);
+        border-color: var(--highlight);
+        box-shadow: 0 0 8px rgba(255, 69, 124, 0.5);
+    }
+    .slide-menu-wrap {
+        position: fixed; top: 0; right: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8); z-index: 1000;
+        visibility: hidden; opacity: 0; transition: opacity 0.3s;
+    }
+    .slide-menu-wrap.open {
+        visibility: visible; opacity: 1;
+    }
+    #slideMenu {
+        position: absolute; top: 0; right: 0; width: 300px; max-width: 80%;
+        height: 100%; background: var(--card); color: var(--primary);
+        transform: translateX(100%); transition: transform 0.3s ease-out;
+        box-shadow: -5px 0 15px rgba(0,0,0,0.5); overflow-y: auto;
+    }
+    .slide-menu-wrap.open #slideMenu {
+        transform: translateX(0);
+    }
+    #slideMenu h3 {
+        padding: 24px 24px 10px; color: var(--accent); margin: 0;
+        border-bottom: 1px solid #4a335d;
+    }
+    .menu-list {
+        list-style: none; padding: 0; margin: 0;
+    }
+    .menu-list li a {
+        display: block; padding: 12px 24px; text-decoration: none;
+        color: var(--primary); border-bottom: 1px solid #4a335d;
+        transition: background 0.2s;
+    }
+    .menu-list li a:hover {
+        background: #3b2a4d; color: var(--highlight);
+    }
+    #closeMenuBtn {
+        position: absolute; top: 10px; right: 10px;
+        background: transparent; border: none; font-size: 24px;
+        color: var(--muted); cursor: pointer; padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>📞 Liên hệ & Hỗ trợ</h2>
+            <p style="color:var(--muted); font-size:18px;">Chúng tôi luôn sẵn lòng hỗ trợ bạn 24/7. Vui lòng liên hệ qua các kênh sau:</p>
+            <ul>
+                <li><strong>Hotline:</strong> 1900 6789</li>
+                <li><strong>Email Hỗ trợ:</strong> support@downstore.com</li>
+                <li><strong>Giờ làm việc:</strong> 8:00 - 20:00 (Thứ Hai - Chủ Nhật)</li>
+            </ul>
+            <a href="index.html" class="btn">← Quay lại Trang Chủ</a>
+        </div>
+    </div>
+
+    <button id="menuBtn" aria-label="Mở Menu Dịch Vụ">☰</button>
+    
+    <div id="slideMenuWrap" class="slide-menu-wrap">
+      <div id="slideMenu" role="menu">
+        <button id="closeMenuBtn" class="btn close" aria-label="Đóng Menu">✕</button>
+        <h3>Menu Dịch Vụ</h3>
+        <ul class="menu-list">
+          <li><a href="Login.html">1. Đăng nhập / Đăng ký</a></li>
+          <li><a href="Sup.html">2. Liên hệ & Hỗ trợ</a></li>
+          <li><a href="KhuyenMai.html">3. Chương trình Khuyến mãi</a></li>
+          <li><a href="BaoHanh.html">4. Chính sách Bảo hành</a></li>
+          <li><a href="DiaChi.html">5. Địa chỉ Showroom (DownStore)</a></li>
+          <li><a href="SanPhamMoi.html">6. Sản phẩm mới</a></li>
+          <li><a href="TuyenDung.html">7. Tuyển dụng & Đối tác</a></li>
+        </ul>
+        <div style="padding: 16px 24px; border-top: 1px solid #4a335d;">
+            <small style="color:var(--muted);">Down Store © 2024</small>
+        </div>
+      </div>
+    </div>
+
+    <script>
+        // SCRIPT MỚI CHO MENU DỊCH VỤ
+        const slideMenuWrap = document.getElementById('slideMenuWrap');
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+        function toggleSlideMenu() {
+            slideMenuWrap.classList.toggle('open');
+        }
+
+        menuBtn.addEventListener('click', toggleSlideMenu);
+        closeMenuBtn.addEventListener('click', toggleSlideMenu);
+
+        // Bấm ra ngoài menu (slideMenuWrap) cũng đóng menu
+        slideMenuWrap.addEventListener('click', (e) => {
+            if (e.target === slideMenuWrap) {
+                toggleSlideMenu();
+            }
+        });
+        
+        // Phím ESC đóng menu
+        document.addEventListener('keydown', e => { 
+            if(e.key === 'Escape' && slideMenuWrap.classList.contains('open')) {
+                toggleSlideMenu();
+            }
+        });
+    </script>
+</body>
+</html>

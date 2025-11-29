@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Thanh Toán - Down Store</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+        --bg:#1a1122; --card:#2d1f3b; --muted:#b8a3bf; --primary:#f1f1f1;
+        --accent:#ffc759; --highlight:#ff457c; --highlight-dark:#cc3763;
+        --radius:16px; --shadow: 0 5px 15px rgba(255, 69, 124, 0.2);
+    }
+    *{box-sizing:border-box}
+    body{
+        margin:0; font-family: 'Inter', sans-serif; color:var(--primary);
+        background: var(--bg); padding:36px 18px; min-height: 100vh;
+    }
+    .container{max-width:1000px; margin:0 auto; padding-top:10px;}
+    .card{
+        background:var(--card); border-radius:var(--radius);
+        padding:24px; box-shadow:var(--shadow); margin-bottom: 20px;
+        border:1px solid #4a335d;
+        animation: fadeIn 0.8s ease-out forwards;
+    }
+    h2{font-size:32px; color:var(--highlight); border-bottom:1px solid #4a335d; padding-bottom:10px; margin-top:0;}
+    h3{font-size:24px; margin-top:0; color:var(--accent);}
+
+    .btn{
+        background:linear-gradient(180deg,var(--highlight),var(--highlight-dark));
+        color:white; border:none; padding:12px 20px; border-radius:12px; cursor:pointer;
+        box-shadow: 0 4px 15px rgba(255, 69, 124, 0.3); font-weight:700;
+        transition: transform 0.3s ease;
+    }
+    .btn:hover{transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 69, 124, 0.5);}
+    .btn.secondary{background:var(--card); color:var(--primary); border:1px solid #4a335d; box-shadow:none;}
+    .btn.danger{background:#ff457c; padding:8px 12px; font-weight:600;}
+    .btn.danger:hover{background:#cc3763;}
+
+    /* Form thông tin giao hàng */
+    .form-group{margin-bottom:18px;}
+    label{display:block; margin-bottom:6px; font-weight:600; color:var(--accent);}
+    input[type=text], input[type=tel]{
+        width:100%; padding:12px 16px; border-radius:10px; border:1px solid #4a335d;
+        background:#3a2a4a; color:var(--primary); font-size:16px;
+    }
+    input:focus{outline:none; border-color:var(--highlight);}
+
+    .cart-item-detail{display:flex; gap:20px; align-items:flex-start; margin-bottom:20px; padding-bottom:15px; border-bottom:1px dashed #4a335d;}
+    .cart-item-detail:last-child{border-bottom:none;}
+    .item-thumb{width:100px; height:100px; border-radius:10px; overflow:hidden; flex-shrink:0;}
+    .item-thumb img{width:100%; height:100%; object-fit:cover;}
+    .item-info{flex:1;}
+    .item-title{font-weight:700; font-size:18px; margin:0 0 5px;}
+    .item-price-line{display:flex; justify-content:space-between; align-items:center; margin-top:10px;}
+    .item-price{font-weight:900; color:var(--highlight-dark); font-size:18px;}
+    .item-qty{font-weight:600; color:var(--accent);}
+    .item-desc{font-size:14px; color:var(--muted); margin-top:5px;}
+
+    .total-summary{margin-top:20px; padding-top:15px; border-top:2px solid var(--highlight); display:flex; justify-content:space-between; font-size:24px; font-weight:800;}
+    .total-summary div:last-child{color:var(--highlight-dark);}
+    .actions{display:flex; gap:15px; margin-top:30px;}
+
+    .success-message{
+        background:#1e4d2b; border:1px solid #2e8b57; color:#90ee90;
+        padding:20px; border-radius:12px; text-align:center; font-size:18px; margin-top:20px;
+        display:none;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+        .cart-item-detail{flex-direction: column; align-items: center; text-align: center;}
+        .item-price-line{flex-direction: column; gap: 5px;}
+        .actions{flex-direction: column;}
+    }
+  </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Thông tin giao hàng -->
+        <div class="card">
+            <h2>📦 Thông Tin Giao Hàng</h2>
+            <div class="form-group">
+                <label for="fullName">Họ và tên *</label>
+                <input type="text" id="fullName" placeholder="Nguyễn Văn A" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Số điện thoại *</label>
+                <input type="tel" id="phone" placeholder="0901234567" required>
+            </div>
+            <div class="form-group">
+                <label for="address">Địa chỉ nhận hàng *</label>
+                <input type="text" id="address" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" required>
+            </div>
+        </div>
+
+        <!-- Chi tiết giỏ hàng -->
+        <div class="card">
+            <h2>🛒 Chi Tiết Giỏ Hàng</h2>
+            <div id="cartDetails" onclick="handleCartActions(event)">
+                <div style="text-align:center; padding:50px 0; color:var(--muted);">Đang tải giỏ hàng...</div>
+            </div>
+
+            <div id="totalArea" style="display:none;">
+                <div class="total-summary">
+                    <div>Thành Tiền Tổng Cộng</div>
+                    <div id="finalTotal">0₫</div>
+                </div>
+
+                <!-- Thông báo thành công -->
+                <div id="successMessage" class="success-message">
+                    <h3>🎉 Đơn hàng đã được đặt thành công!</h3>
+                    <p>Cảm ơn <strong id="customerName"></strong> đã mua hàng tại Down Store.<br>
+                    Chúng tôi sẽ liên hệ qua số <strong id="customerPhone"></strong> và giao hàng tới:<br>
+                    <strong id="customerAddress"></strong></p>
+                    <p>Đơn hàng sẽ được xử lý trong vòng 24-48h.</p>
+                </div>
+
+                <div class="actions">
+                    <button class="btn" id="checkoutBtn">Hoàn tất Thanh Toán</button>
+                    <button class="btn secondary" onclick="window.location.href='Shop.html';">Tiếp tục mua sắm</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Giỏ hàng trống -->
+        <div class="card" id="emptyCartMessage" style="display:none; text-align:center;">
+            <h3>Giỏ hàng của bạn đang rỗng!</h3>
+            <p style="color:var(--muted);">Vui lòng quay lại trang chủ để thêm sản phẩm.</p>
+            <button class="btn" onclick="window.location.href='Shop.html';" style="margin-top:10px;">Quay lại cửa hàng</button>
+        </div>
+    </div>
+
+    <script>
+        const products = [ /* giữ nguyên toàn bộ mảng products như bạn đã có */ 
+            {id:1, name:'Card màn hình MSI RTX 5050 8G GAMING OC', price:9890000, category:'Card', img:'assets/RTX 5050.webp', desc:'Card màn hình MSI RTX 5050 8G GAMING OC với kiến trúc mới, hiệu năng vượt trội cho trải nghiệm gaming 4K mượt mà.'},
+            {id:2, name:'Card màn hình MSI GeForce RTX 5060 8G GAMING OC', price:11190000, category:'Card', img:'assets/RTX 5060.webp', desc:'Tăng tốc độ khung hình và chất lượng hình ảnh với RTX 5060, sự lựa chọn hoàn hảo cho game thủ E-Sport và người sáng tạo nội dung.'},
+            {id:3, name:'Card màn hình MSI RTX 5060 Ti 16G SHADOW 2X OC PLUS GDDR7', price:14340000, category:'Card', img:'assets/RTX 5060 Ti.webp', desc:'Hiệu năng "Ti" mạnh mẽ hơn, bộ nhớ GDDR7 siêu nhanh và hệ thống tản nhiệt 2 quạt yên tĩnh, tối ưu cho các tác vụ đồ họa nặng.'},
+            {id:4, name:'Card màn hình MSI RTX 5070 12G GAMING TRIO OC GDDR7', price:21990000, category:'Card', img:'assets/RTX 5070.webp', desc:'Thiết kế 3 quạt hầm hố cùng hiệu năng cao cấp, mở khóa khả năng Ray Tracing đỉnh cao trong mọi tựa game AAA.'},
+            {id:5, name:'Card màn hình MSI RTX 5070 Ti 16G GAMING TRIO OC PLUS GDDR7', price:32190000, category:'Card', img:'assets/RTX 5070 Ti.webp', desc:'Sức mạnh đồ họa không giới hạn, phù hợp cho các cấu hình PC cao cấp, đáp ứng mọi yêu cầu về độ phân giải và tốc độ.'},
+            {id:6, name:'Card màn hình MSI RTX 5080 16G GAMING TRIO OC GDDR7', price:44490000, category:'Card', img:'assets/RTX 5080.webp', desc:'GPU mạnh mẽ nhất phân khúc, thiết lập tiêu chuẩn mới cho hiệu năng gaming và render chuyên nghiệp.'},
+            {id:7, name:'Card màn hình MSI RTX 5090 24G SUPRIM X', price:69990000, category:'Card', img:'assets/RTX 5090.webp', desc:'Tuyệt phẩm công nghệ! Card đồ họa hàng đầu thế giới với hiệu năng không thể đánh bại, dành cho PC Extreme.'},
+            {id:8, name:'CPU AMD Ryzen 7 9700X (8 nhân 16 luồng - Boost to 5.5 GHz - 32MB - AM5)', price:9590000, category:'CPU AMD', img:'assets/AMD 7 9700X.webp', desc:'Bộ vi xử lý 8 nhân, 16 luồng, tốc độ Boost cao, cân bằng hoàn hảo giữa gaming và đa nhiệm.'},
+            {id:9, name:'CPU AMD Ryzen 7 9800X3D (8 nhân 16 luồng - Boost to 5.2 GHz - 104MB - AM5)', price:13890000, category:'CPU AMD', img:'assets/AMD 7 9800X3D.webp', desc:'CPU chuyên game với công nghệ 3D V-Cache độc quyền, L3 Cache cực lớn, hiệu năng gaming vượt trội.'},
+            {id:10, name:'CPU AMD Ryzen 9 9900X (12 nhân 24 luồng - Boost to 5.6 GHz - 64MB - AM5)', price:12700000, category:'CPU AMD', img:'assets/AMD 9 9900X.webp', desc:'12 nhân, 24 luồng, tốc độ xử lý siêu nhanh, sự lựa chọn lý tưởng cho các nhà sáng tạo nội dung và lập trình viên.'},
+            {id:11, name:'CPU AMD Ryzen 9 9950X (16 nhân 32 luồng - Boost to 5.1 GHz - 64MB - AM5)', price:18200000, category:'CPU AMD', img:'assets/AMD 9 9950X.webp', desc:'Sức mạnh 16 nhân, 32 luồng, giải quyết mọi tác vụ render, dựng phim 3D/4K/8K một cách nhanh chóng.'},
+            {id:12, name:'CPU AMD Ryzen 9 9950X3D (16C-32T | Up to 5.7GHz | 144MB | AM5)', price:19900000, category:'CPU AMD', img:'assets/AMD 9 9950X3D.webp', desc:'Bộ vi xử lý cao cấp nhất, kết hợp nhân nhiều và 3D V-Cache lớn nhất, hiệu suất đa năng không có đối thủ.'},
+            {id:13, name:'CPU Intel Core i9-14900K (24 Nhân, 6.0 GHz Turbo)', price:14500000, category:'CPU Intel', img:'assets/CPU Intel Core i9-14900K.webp', desc:'Bộ xử lý hàng đầu của Intel, hiệu năng đơn nhân và đa nhân mạnh mẽ nhất cho gaming và làm việc chuyên nghiệp.'},
+            {id:14, name:'CPU Intel Core i7-14700K (20 Nhân, 5.5 GHz Turbo)', price:9800000, category:'CPU Intel', img:'assets/CPU Intel Core i7-14700K.webp', desc:'Sự cân bằng tuyệt vời giữa giá cả và hiệu suất, lý tưởng cho các cấu hình PC gaming cao cấp.'},
+            {id:15, name:'CPU Intel Core i5-14600K (14 Nhân, 5.3 GHz Turbo)', price:7100000, category:'CPU Intel', img:'assets/CPU Intel Core i5-14600K.webp', desc:'CPU tầm trung-cao cấp, lựa chọn tối ưu cho gaming phổ thông với hiệu suất tuyệt vời.'},
+            {id:16, name:'CPU Intel Core i5-13400F (10 Nhân, 4.6 GHz Turbo - No iGPU)', price:4850000, category:'CPU Intel', img:'assets/CPU Intel Core i5-13400F.webp', desc:'Hiệu suất đa nhiệm tốt trong tầm giá, cần đi kèm card màn hình rời (F-Series).'},
+            {id:17, name:'CPU Intel Core i3-14100 (4 Nhân, 4.7 GHz Turbo - Có iGPU)', price:3300000, category:'CPU Intel', img:'assets/CPU Intel Core i3-14100.webp', desc:'CPU nhập môn cho các hệ thống văn phòng và gaming cơ bản, tích hợp đồ họa (iGPU).'},
+            {id:18, name:'CPU Intel Core i9-13900K (24 Nhân, 5.8 GHz Turbo)', price:13500000, category:'CPU Intel', img:'assets/CPU Intel Core i9-13900K.webp', desc:'Thế hệ trước của i9-14900K, vẫn giữ hiệu năng cực kỳ mạnh mẽ cho các tác vụ nặng.'},
+            {id:19, name:'CPU Intel Core i7-13700KF (16 Nhân, 5.4 GHz Turbo - No iGPU)', price:8500000, category:'CPU Intel', img:'assets/CPU Intel Core i7-13700KF.webp', desc:'Hiệu năng cao, phù hợp cho người dùng muốn ép xung và đã có card đồ họa rời.'},
+            {id:20, name:'CPU Intel Core i7-12700F (12 nhân 20 luồng - Boost tối đa 4.9 GHz - 25MB - 1700)', price:6590000, category:'CPU Intel', img:'assets/CPU Intel Core i7-12700F.webp', desc:'Mẫu K-series lý tưởng cho gaming, giá thành hợp lý trong phân khúc.'},
+            {id:21, name:'CPU Intel Core i5-12400F (6 Nhân, 4.4 GHz Turbo - No iGPU)', price:3650000, category:'CPU Intel', img:'assets/CPU Intel Core i5-12400F.webp', desc:'Lựa chọn quốc dân cho PC gaming tầm trung, hiệu suất/giá thành rất tốt.'},
+            {id:22, name:'CPU Intel Core i3-13100F (4 Nhân, 4.5 GHz Turbo - No iGPU)', price:2550000, category:'CPU Intel', img:'assets/CPU Intel Core i3-13100F.webp', desc:'CPU tiết kiệm chi phí cho PC gaming giá rẻ, mang lại hiệu suất chơi game bất ngờ.'}
+        ];
+
+        let currentCart = [];
+        const cartDetails = document.getElementById('cartDetails');
+        const finalTotal = document.getElementById('finalTotal');
+        const totalArea = document.getElementById('totalArea');
+        const emptyCartMessage = document.getElementById('emptyCartMessage');
+        const successMessage = document.getElementById('successMessage');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+
+        const formatVND = v => v.toLocaleString('vi-VN') + '₫';
+
+        function saveCartToStorage() {
+            const cartToSave = currentCart.map(item => ({id: item.id, qty: item.qty}));
+            localStorage.setItem('cartState', JSON.stringify(cartToSave));
+        }
+
+        function removeFromCartAndRerender(idToRemove) {
+            if (!confirm('Bạn có chắc chắn muốn xóa sản phẩm này khỏi giỏ hàng?')) return;
+            currentCart = currentCart.filter(item => item.id !== idToRemove);
+            saveCartToStorage();
+            renderCartDetails();
+        }
+
+        function handleCartActions(e) {
+            const target = e.target;
+            const removeId = target.getAttribute('data-remove-id');
+            if (removeId) removeFromCartAndRerender(Number(removeId));
+        }
+
+        function renderCartDetails() {
+            let total = 0;
+
+            // Load giỏ hàng từ localStorage nếu chưa có
+            if (currentCart.length === 0) {
+                const stored = localStorage.getItem('cartState');
+                if (stored) currentCart = JSON.parse(stored).map(item => ({id: item.id, qty: item.qty || 1}));
+            }
+
+            if (currentCart.length === 0) {
+                cartDetails.style.display = 'none';
+                emptyCartMessage.style.display = 'block';
+                totalArea.style.display = 'none';
+                return;
+            }
+
+            cartDetails.style.display = 'block';
+            emptyCartMessage.style.display = 'none';
+            cartDetails.innerHTML = '';
+
+            currentCart.forEach(item => {
+                const product = products.find(p => p.id === item.id);
+                if (product) {
+                    const subtotal = product.price * item.qty;
+                    total += subtotal;
+                    const itemHtml = `
+                        <div class="cart-item-detail">
+                            <div class="item-thumb">
+                                <img src="${product.img || 'placeholder.png'}" alt="${product.name}">
+                            </div>
+                            <div class="item-info">
+                                <p class="item-title">${product.name}</p>
+                                <p class="item-desc">Mô tả: ${product.desc.substring(0,100)}${product.desc.length > 100 ? '...' : ''}</p>
+                                <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+                                    <p class="item-desc" style="font-weight:700; margin-bottom:0;">Đơn giá: ${formatVND(product.price)}</p>
+                                    <button class="btn danger" data-remove-id="${item.id}">🗑️ Xóa</button>
+                                </div>
+                                <div class="item-price-line">
+                                    <span class="item-qty">Số lượng: ${item.qty}</span>
+                                    <span class="item-price">Thành tiền: ${formatVND(subtotal)}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                    cartDetails.innerHTML += itemHtml;
+                }
+            });
+
+            finalTotal.textContent = formatVND(total);
+            totalArea.style.display = 'block';
+        }
+
+        // Xử lý nút Hoàn tất Thanh Toán
+        checkoutBtn.addEventListener('click', function() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+
+            if (!fullName || !phone || !address) {
+                alert('Vui lòng điền đầy đủ thông tin giao hàng!');
+                return;
+            }
+
+            if (!/^\d{9,11}$/.test(phone.replace(/\D/g,''))) {
+                alert('Số điện thoại không hợp lệ!');
+                return;
+            }
+
+            // Hiển thị thông báo thành công
+            document.getElementById('customerName').textContent = fullName;
+            document.getElementById('customerPhone').textContent = phone;
+            document.getElementById('customerAddress').textContent = address;
+            successMessage.style.display = 'block';
+
+            // Ẩn nút thanh toán
+            checkoutBtn.style.display = 'none';
+
+            // Xóa giỏ hàng sau khi đặt thành công
+            localStorage.removeItem('cartState');
+            alert('🎉 Đơn hàng đã được đặt thành công! Cảm ơn bạn đã mua sắm tại Down Store.');
+        });
+
+        document.addEventListener('DOMContentLoaded', renderCartDetails);
+    </script>
+</body>
+</html>
